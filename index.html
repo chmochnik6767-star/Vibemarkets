@@ -6,274 +6,79 @@
     <title>VibeMarket</title>
     <script src="https://telegram.org"></script>
     <script src="https://unpkg.com"></script>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: #0b0c0e;
-            color: #f3f4f6;
-            margin: 0; padding: 16px;
-        }
-        .header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding-bottom: 14px; margin-bottom: 14px;
-            border-bottom: 1px solid #1f242d;
-        }
-        .header h3 { color: #fbbf24; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
-        
-        /* Панель добавления NFT */
-        .add-bar {
-            display: flex; gap: 8px; margin-bottom: 16px;
-        }
-        .add-btn {
-            width: 100%; padding: 10px; border-radius: 10px;
-            background: #1c212b; border: 1px dashed #f59e0b; color: #fbbf24;
-            font-weight: 600; font-size: 13px; cursor: pointer;
-        }
-
-        /* Сетка карточек */
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .card {
-            background: #14171d; border: 1px solid #262b36;
-            border-radius: 14px; padding: 10px;
-            display: flex; flex-direction: column;
-            transition: transform 0.2s ease, border-color 0.2s ease;
-        }
-        .card:active { transform: scale(0.97); }
-        .art-box {
-            width: 100%; aspect-ratio: 1/1; border-radius: 10px;
-            position: relative; overflow: hidden;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer; margin-bottom: 8px;
-        }
-        .art-box img {
-            width: 82%; height: 82%; object-fit: contain;
-            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            filter: drop-shadow(0 8px 16px rgba(0,0,0,0.6));
-        }
-        .art-box:hover img, .art-box:active img {
-            transform: scale(1.12) rotate(-3deg);
-        }
-        .badge-num {
-            position: absolute; top: 6px; right: 6px;
-            background: rgba(0,0,0,0.65); backdrop-filter: blur(4px);
-            padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; color: #fff;
-        }
-        .card h4 { margin: 0 0 2px; font-size: 14px; color: #f9fafb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .meta-mini { font-size: 11px; color: #9ca3af; margin-bottom: 8px; }
-        .btn {
-            width: 100%; padding: 8px; margin-top: 5px; border: none; border-radius: 8px;
-            background: #0088cc; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
-        }
-        .btn-stars { background: #d97706; }
-
-        /* Модальное окно просмотра с анимацией и характеристиками */
-        .modal {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(6px);
-            display: none; align-items: center; justify-content: center; padding: 20px; z-index: 1000;
-        }
-        .modal.open { display: flex; }
-        .modal-card {
-            background: #161a22; border: 1px solid #374151; border-radius: 18px;
-            width: 100%; max-width: 360px; padding: 18px; position: relative;
-        }
-        .modal-art {
-            width: 100%; height: 220px; border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
-            margin-bottom: 14px; position: relative; overflow: hidden;
-        }
-        .modal-art img {
-            width: 165px; height: 165px; object-fit: contain;
-            animation: floatAnim 2.8s ease-in-out infinite;
-        }
-        @keyframes floatAnim {
-            0%, 100% { transform: translateY(0px) scale(1) rotate(0deg); }
-            50% { transform: translateY(-10px) scale(1.07) rotate(3deg); }
-        }
-        .specs { background: #0f1218; border-radius: 10px; padding: 10px; margin-bottom: 12px; }
-        .spec-row {
-            display: flex; justify-content: space-between;
-            padding: 5px 0; border-bottom: 1px solid #1f242d; font-size: 13px;
-        }
-        .spec-row:last-child { border-bottom: none; }
-        .spec-label { color: #9ca3af; }
-        .spec-val { color: #f3f4f6; font-weight: 600; }
-        .close-btn {
-            width: 100%; padding: 10px; border-radius: 10px; border: none;
-            background: #262b36; color: #fff; font-weight: 600; cursor: pointer;
-        }
-        .input-field {
-            width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px;
-            background: #0f1218; border: 1px solid #374151; color: #fff; font-size: 13px;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="header">
-        <h3>VibeMarket</h3>
-        <div id="ton-connect"></div>
+    <div id="cowboy-loader">
+        <div class="loader-bg"></div>
+        <div class="loader-vignette"></div>
+        <canvas id="sandstorm-canvas"></canvas>
+        <div class="loader-brand"><h1 class="loader-title">VibeMarket</h1></div>
+        <div class="track-section">
+            <div class="track-wrapper">
+                <div class="tumbleweed" id="tumbleweed">
+                    <svg viewBox="0 0 100 100" fill="none" stroke="#d97706" stroke-linecap="round">
+                        <path d="M55 15 C80 15, 90 35, 85 60 C80 82, 55 90, 35 80 C18 70, 22 35, 45 22" stroke-width="2.5"/>
+                        <path d="M40 20 C68 12, 92 30, 82 58 C72 85, 38 88, 28 65 C18 42, 42 18, 65 28" stroke-width="2" stroke="#f59e0b"/>
+                        <path d="M32 30 L8 26 M28 42 L4 40 M26 54 L6 55 M30 66 L10 70" stroke-width="2" stroke="#b45309"/>
+                    </svg>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+            </div>
+            <div class="loader-text" id="loader-text">Загрузка... 0%</div>
+        </div>
     </div>
 
-    <div class="add-bar">
-        <button class="add-btn" onclick="openAddModal()">+ Выставить NFT (авто-определение)</button>
+    <div class="top-tabs">
+        <span class="active">Все</span><span>Коллекции</span><span>Звезды</span>
+        <div id="ton-connect"></div>
+    </div>
+    <div class="search-row">
+        <div class="search-box"><span>Q</span><input type="text" id="search-input" placeholder="Поиск по модели или #..." oninput="renderGrid()"></div>
+        <div class="icon-circle" onclick="openAddModal()">+</div>
+    </div>
+    <div class="filters-row">
+        <div class="chip active" onclick="filterBy('all', this)">Все <span class="chip-badge" id="count-all">4</span></div>
+        <div class="chip" onclick="filterBy('Hoarse Horse', this)">Hoarse Horse</div>
+        <div class="chip" onclick="filterBy('Plush Pepe', this)">Plush Pepe</div>
+        <div class="chip" onclick="filterBy('Stars', this)">За Stars</div>
     </div>
 
     <div class="grid" id="nft-grid"></div>
+    <button class="fab-add" onclick="openAddModal()">+ Выставить NFT</button>
 
-    <!-- Модалка: Детали NFT + Анимация при нажатии -->
-    <div class="modal" id="detail-modal" onclick="closeDetailModal(event)">
-        <div class="modal-card" onclick="event.stopPropagation()">
-            <div class="modal-art" id="m-bg">
-                <img id="m-img" src="" alt="NFT">
+    <div class="sheet-overlay" id="detail-sheet" onclick="if(event.target===this)this.classList.remove('open')">
+        <div class="sheet" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+            <div class="sheet-art" id="s-bg" onclick="triggerArtPop()">
+                <img id="s-img" src="" alt="NFT">
+                <div class="sheet-art-title" id="s-title"></div>
+                <div class="sheet-art-num" id="s-num"></div>
             </div>
-            <h3 id="m-title" style="margin: 0 0 10px; color: #fbbf24;"></h3>
-            <div class="specs">
-                <div class="spec-row"><span class="spec-label">Модель</span><span class="spec-val" id="m-model"></span></div>
-                <div class="spec-row"><span class="spec-label">Фон</span><span class="spec-val" id="m-backdrop"></span></div>
-                <div class="spec-row"><span class="spec-label">Цвет</span><span class="spec-val" id="m-color"></span></div>
-                <div class="spec-row"><span class="spec-label">Узор</span><span class="spec-val" id="m-pattern"></span></div>
-                <div class="spec-row"><span class="spec-label">Номер</span><span class="spec-val" id="m-number"></span></div>
-                <div class="spec-row"><span class="spec-label">Стоимость</span><span class="spec-val" id="m-price"></span></div>
+            <div class="attr-table">
+                <div class="attr-row"><span class="attr-name">Model</span><span class="attr-val"><span id="s-model"></span> <span class="rarity-pill">2.2%</span></span><span class="attr-floor" id="s-floor-1"></span></div>
+                <div class="attr-row"><span class="attr-name">Symbol</span><span class="attr-val"><span id="s-symbol"></span> <span class="rarity-pill">0.5%</span></span><span class="attr-floor" id="s-floor-2"></span></div>
+                <div class="attr-row"><span class="attr-name">Backdrop</span><span class="attr-val"><span id="s-backdrop"></span> <span class="rarity-pill">1.5%</span></span><span class="attr-floor" id="s-floor-3"></span></div>
+                <div class="attr-row"><span class="attr-name">Мин. Цена</span><span class="attr-val" style="color:#fff;" id="s-min-price"></span><span></span></div>
             </div>
-            <button class="close-btn" onclick="document.getElementById('detail-modal').classList.remove('open')">Закрыть</button>
+            <div class="sheet-actions">
+                <button class="action-btn btn-stars-buy" id="s-buy-stars">Купить за Stars</button>
+                <button class="action-btn btn-ton-buy" id="s-buy-ton">Купить за TON</button>
+            </div>
         </div>
     </div>
 
-    <!-- Модалка: Добавление NFT по адресу TON -->
-    <div class="modal" id="add-modal" onclick="if(event.target===this)this.classList.remove('open')">
-        <div class="modal-card" onclick="event.stopPropagation()">
-            <h3 style="margin: 0 0 10px; color: #fbbf24;">Добавить NFT</h3>
-            <p style="font-size: 12px; color: #9ca3af; margin-top: 0;">Вставьте адрес NFT в сети TON — маркет сам считает модель, фон, узор и номер из блокчейна.</p>
-            <input class="input-field" id="inp-address" placeholder="Адрес NFT (EQ... или UQ...)">
-            <input class="input-field" id="inp-ton" type="number" placeholder="Цена в TON (например, 5)">
-            <input class="input-field" id="inp-stars" type="number" placeholder="Цена в Stars (например, 350)">
-            <button class="btn" style="padding: 11px;" onclick="fetchAndAddNft()">Распознать и добавить</button>
-            <button class="close-btn" style="margin-top: 8px;" onclick="document.getElementById('add-modal').classList.remove('open')">Отмена</button>
+    <div class="sheet-overlay" id="add-sheet" onclick="if(event.target===this)this.classList.remove('open')">
+        <div class="sheet" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+            <h3 style="margin: 0 0 8px;">Выставить NFT</h3>
+            <input class="input-dark" id="inp-address" placeholder="Адрес NFT в сети TON (EQ... или UQ...)">
+            <input class="input-dark" id="inp-ton" type="number" placeholder="Цена в TON">
+            <input class="input-dark" id="inp-stars" type="number" placeholder="Цена в Stars">
+            <button class="action-btn btn-ton-buy" style="width: 100%; padding: 13px;" onclick="fetchAndAddNft()">Распознать и выставить</button>
         </div>
     </div>
 
-    <script>
-        const tg = window.Telegram ? window.Telegram.WebApp : null;
-        if (tg) tg.expand();
-
-        // База NFT маркета (сюда попадают распознанные NFT)
-        const nfts = [
-            {
-                name: "Plush Pepe",
-                model: "Golden Sheriff",
-                backdrop: "Midnight Desert",
-                color: "#1e293b",
-                pattern: "Wild Spurs",
-                number: "#0412",
-                ton: 12,
-                stars: 850,
-                image: "https://fragment.com"
-            },
-            {
-                name: "Durov's Cap",
-                model: "Shadow Rider",
-                backdrop: "Crimson Canyon",
-                color: "#451a1a",
-                pattern: "Starlight",
-                number: "#1088",
-                ton: 8,
-                stars: 590,
-                image: "https://fragment.com"
-            }
-        ];
-
-        function renderGrid() {
-            const grid = document.getElementById('nft-grid');
-            grid.innerHTML = '';
-            nfts.forEach((item, idx) => {
-                const card = document.createElement('div');
-                card.className = 'card';
-                card.innerHTML = `
-                    <div class="art-box" style="background: radial-gradient(circle, ${item.color} 0%, #0d0f12 100%);" onclick="openDetail(${idx})">
-                        <span class="badge-num">${item.number}</span>
-                        <img src="${item.image}" alt="${item.name}" onerror="this.src='https://ton.org'">
-                    </div>
-                    <h4>${item.name}</h4>
-                    <div class="meta-mini">${item.model} · ${item.backdrop}</div>
-                    <button class="btn" onclick="alert('Оплата ${item.ton} TON за ${item.name} ${item.number}')">Купить за ${item.ton} TON</button>
-                    <button class="btn btn-stars" onclick="alert('Оплата ${item.stars} Stars за ${item.name} ${item.number}')">Купить за ${item.stars} Stars</button>
-                `;
-                grid.appendChild(card);
-            });
-        }
-
-        function openDetail(idx) {
-            const item = nfts[idx];
-            document.getElementById('m-bg').style.background = `radial-gradient(circle, ${item.color} 0%, #0b0c0e 100%)`;
-            document.getElementById('m-img').src = item.image;
-            document.getElementById('m-title').textContent = `${item.name} ${item.number}`;
-            document.getElementById('m-model').textContent = item.model;
-            document.getElementById('m-backdrop').textContent = item.backdrop;
-            document.getElementById('m-color').textContent = item.color;
-            document.getElementById('m-pattern').textContent = item.pattern;
-            document.getElementById('m-number').textContent = item.number;
-            document.getElementById('m-price').textContent = `${item.ton} TON / ${item.stars} Stars`;
-            document.getElementById('detail-modal').classList.add('open');
-        }
-
-        function closeDetailModal(e) {
-            if (e.target.id === 'detail-modal') document.getElementById('detail-modal').classList.remove('open');
-        }
-
-        function openAddModal() {
-            document.getElementById('add-modal').classList.add('open');
-        }
-
-        // Автоматическое распознавание NFT через блокчейн TON (TonAPI)
-        async function fetchAndAddNft() {
-            const addr = document.getElementById('inp-address').value.trim();
-            const ton = parseFloat(document.getElementById('inp-ton').value) || 5;
-            const stars = parseInt(document.getElementById('inp-stars').value) || 350;
-
-            if (!addr) { alert("Введите адрес NFT!"); return; }
-
-            try {
-                const res = await fetch(`https://tonapi.io{addr}`);
-                if (!res.ok) throw new Error("NFT не найдена");
-                const data = await res.json();
-                const meta = data.metadata || {};
-                const attrs = meta.attributes || [];
-
-                // Вытаскиваем модель, фон, цвет и узор из атрибутов NFT
-                const getAttr = (keys) => {
-                    const found = attrs.find(a => keys.some(k => a.trait_type?.toLowerCase().includes(k)));
-                    return found ? found.value : "Стандарт";
-                };
-
-                const rawName = meta.name || "Unknown NFT";
-                const numMatch = rawName.match(/#\d+/);
-
-                nfts.unshift({
-                    name: rawName.replace(/#\d+/, '').trim(),
-                    model: getAttr(['model', 'модель', 'type']),
-                    backdrop: getAttr(['backdrop', 'background', 'фон']),
-                    color: getAttr(['color', 'цвет']) !== "Стандарт" ? getAttr(['color', 'цвет']) : "#2b2116",
-                    pattern: getAttr(['pattern', 'symbol', 'узор']),
-                    number: numMatch ? numMatch[0] : `#${data.index || 1}`,
-                    ton: ton,
-                    stars: stars,
-                    image: (data.previews && data.previews[2] ? data.previews[2].url : meta.image) || ""
-                });
-
-                renderGrid();
-                document.getElementById('add-modal').classList.remove('open');
-                document.getElementById('inp-address').value = '';
-            } catch (err) {
-                alert("Не удалось распознать NFT. Проверьте правильность TON-адреса токена.");
-            }
-        }
-
-        renderGrid();
-
-        const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-            manifestUrl: window.location.origin + '/Vibemarkets/tonconnect-manifest.json',
-            buttonRootId: 'ton-connect'
-        });
-    </script>
+    <script src="app.js"></script>
 </body>
 </html>
