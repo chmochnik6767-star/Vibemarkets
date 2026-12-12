@@ -7,44 +7,73 @@
     <script src="https://telegram.org"></script>
     <script src="https://unpkg.com"></script>
     <style>
+        * { box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #121418;
+            background-color: #0d0f12;
             color: #ffffff;
             margin: 0; padding: 16px;
         }
+
+        /* --- ЭКРАН ЗАГРУЗКИ С ТВОЕЙ КАРТИНКОЙ --- */
         #cowboy-loader {
             position: fixed; inset: 0;
-            background: radial-gradient(circle at center, #1f242d 0%, #0d0f12 100%);
+            background:
+                linear-gradient(to bottom, rgba(13,15,18,0.25) 0%, rgba(13,15,18,0.85) 75%, #0d0f12 100%),
+                url('bg.jpg') center top / cover no-repeat;
             display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
-            padding: 40px 24px; z-index: 9999;
+            padding: 32px 24px 48px; z-index: 9999;
             transition: opacity 0.5s ease, visibility 0.5s ease;
         }
-        #cowboy-loader.hidden { opacity: 0; visibility: hidden; }
-        .loader-title {
-            font-size: 28px; font-weight: 800; color: #f59e0b;
-            text-shadow: 0 0 15px rgba(245, 158, 11, 0.5);
-            margin-bottom: auto; margin-top: 35vh; letter-spacing: 1px;
+        #cowboy-loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+        /* Дорожка и перекати-поле */
+        .track-wrapper {
+            width: 100%; max-width: 340px;
+            position: relative;
+            padding-top: 38px; /* место сверху для перекати-поле */
+            margin-bottom: 12px;
         }
-        .track-wrapper { width: 100%; max-width: 340px; position: relative; margin-bottom: 12px; }
         .tumbleweed {
-            position: absolute; bottom: 12px; left: 0%; width: 34px; height: 34px; margin-left: -17px;
-            animation: rollAndBounce 0.6s infinite ease-in-out;
+            position: absolute;
+            top: 4px;
+            left: 0%;
+            width: 30px; height: 30px;
+            transform: translateX(-50%);
+            will-change: left;
         }
-        @keyframes rollAndBounce {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            50% { transform: translateY(-10px) rotate(180deg); }
+        .tumbleweed svg {
+            width: 100%; height: 100%;
+            animation: spinWeed 0.7s linear infinite;
         }
+        @keyframes spinWeed {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(180deg); }
+            100% { transform: translateY(0px) rotate(360deg); }
+        }
+
+        /* Сама полоска прогресса */
         .progress-bar {
-            width: 100%; height: 8px; background: #2a2f3a; border-radius: 6px;
-            overflow: hidden; border: 1px solid #4b3818;
+            width: 100%; height: 10px;
+            background: rgba(20, 24, 30, 0.9);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid #78350f;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.6);
         }
         .progress-fill {
             height: 100%; width: 0%;
-            background: linear-gradient(90deg, #b45309, #fbbf24);
-            box-shadow: 0 0 10px #f59e0b;
+            background: linear-gradient(90deg, #b45309, #f59e0b, #fde047);
+            border-radius: 999px;
+            transition: width 0.08s linear;
         }
-        .loader-text { font-size: 13px; color: #9ca3af; margin-bottom: 20px; }
+        .loader-text {
+            font-size: 13px; color: #e5e7eb;
+            text-shadow: 0 1px 4px #000;
+            letter-spacing: 0.3px;
+        }
+
+        /* --- ВИТРИНА МАРКЕТА --- */
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .header h3 { color: #fbbf24; margin: 0; }
         .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -67,20 +96,22 @@
     </style>
 </head>
 <body>
+
     <div id="cowboy-loader">
-        <div class="loader-title">VibeMarket</div>
         <div class="track-wrapper">
-            <svg class="tumbleweed" id="tumbleweed" viewBox="0 0 64 64" fill="none" stroke="#d97706" stroke-width="2.5">
-                <circle cx="32" cy="32" r="26" stroke-dasharray="10 6"/>
-                <path d="M12 24 C25 10, 45 14, 52 30 C56 44, 38 56, 22 48 C10 42, 14 20, 32 18" />
-                <path d="M18 44 C14 30, 30 12, 46 22 C54 32, 42 52, 26 46" stroke="#fbbf24"/>
-                <path d="M22 14 L42 50 M46 16 L18 48 M10 32 L54 32" stroke-width="1.5"/>
-            </svg>
+            <div class="tumbleweed" id="tumbleweed">
+                <svg viewBox="0 0 64 64" fill="none" stroke="#d97706" stroke-width="3">
+                    <circle cx="32" cy="32" r="26" stroke-dasharray="10 6"/>
+                    <path d="M12 24 C25 10, 45 14, 52 30 C56 44, 38 56, 22 48 C10 42, 14 20, 32 18" />
+                    <path d="M18 44 C14 30, 30 12, 46 22 C54 32, 42 52, 26 46" stroke="#fbbf24"/>
+                    <path d="M22 14 L42 50 M46 16 L18 48 M10 32 L54 32" stroke-width="2"/>
+                </svg>
+            </div>
             <div class="progress-bar">
                 <div class="progress-fill" id="progress-fill"></div>
             </div>
         </div>
-        <div class="loader-text">Седлаем лошадей и грузим NFT...</div>
+        <div class="loader-text" id="loader-text">Седлаем лошадей... 0%</div>
     </div>
 
     <div class="header">
@@ -106,23 +137,31 @@
     </div>
 
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
+        const tg = window.Telegram ? window.Telegram.WebApp : null;
+        if (tg) tg.expand();
 
+        // Плавная синхронная анимация ползунка и перекати-поле
         let progress = 0;
         const fill = document.getElementById('progress-fill');
         const weed = document.getElementById('tumbleweed');
         const loader = document.getElementById('cowboy-loader');
+        const loaderText = document.getElementById('loader-text');
 
         const interval = setInterval(() => {
             progress += 2;
+            if (progress > 100) progress = 100;
+
             fill.style.width = progress + '%';
-            weed.style.left = progress + '%';
+            // Ограничиваем края, чтобы шар не вылезал за пределы полоски
+            const clampedLeft = Math.min(Math.max(progress, 4), 96);
+            weed.style.left = clampedLeft + '%';
+            loaderText.textContent = `Седлаем лошадей... ${progress}%`;
+
             if (progress >= 100) {
                 clearInterval(interval);
-                setTimeout(() => loader.classList.add('hidden'), 250);
+                setTimeout(() => loader.classList.add('hidden'), 300);
             }
-        }, 45);
+        }, 50);
 
         const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
             manifestUrl: window.location.origin + '/Vibemarkets/tonconnect-manifest.json',
@@ -131,14 +170,14 @@
 
         function buyWithTon(name, amount) {
             if (!tonConnectUI.connected) {
-                tg.showAlert("Сначала подключите кошелёк (кнопка сверху)!");
+                alert("Сначала подключите кошелёк (кнопка сверху)!");
                 return;
             }
-            tg.showAlert(`Готовим транзакцию в TON на ${amount} TON за ${name}`);
+            alert(`Готовим транзакцию в TON на ${amount} TON за ${name}`);
         }
 
         function buyWithStars(name, stars) {
-            tg.showAlert(`Готовим счёт на ${stars} Stars за ${name}`);
+            alert(`Готовим счёт на ${stars} Stars за ${name}`);
         }
     </script>
 </body>
