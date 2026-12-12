@@ -52,7 +52,13 @@
             background: #1c2026; border: 1px solid #2d333d;
             border-radius: 12px; padding: 10px; text-align: center;
         }
-        .card img { width: 100%; border-radius: 8px; aspect-ratio: 1/1; object-fit: cover; }
+        .nft-art {
+            width: 100%; aspect-ratio: 1/1; border-radius: 8px;
+            background: linear-gradient(135deg, #2b2116, #14171d);
+            border: 1px solid #4b3818;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 48px; margin-bottom: 8px;
+        }
         .btn {
             width: 100%; padding: 8px; margin-top: 8px; border: none; border-radius: 8px;
             background: #0088cc; color: white; font-weight: bold; cursor: pointer;
@@ -84,14 +90,14 @@
 
     <div class="grid">
         <div class="card">
-            <img src="https://placehold.co" alt="NFT 1">
+            <div class="nft-art">🤠</div>
             <h4>Ghost Sheriff #01</h4>
             <p>Цена: 2 TON / 150 ⭐</p>
             <button class="btn" onclick="buyWithTon('Ghost Sheriff #01', 2)">Купить за TON</button>
             <button class="btn btn-stars" onclick="buyWithStars('Ghost Sheriff #01', 150)">Купить за Stars</button>
         </div>
         <div class="card">
-            <img src="https://placehold.co" alt="NFT 2">
+            <div class="nft-art">🔫</div>
             <h4>Cursed Colt #02</h4>
             <p>Цена: 5 TON / 350 ⭐</p>
             <button class="btn" onclick="buyWithTon('Cursed Colt #02', 5)">Купить за TON</button>
@@ -119,7 +125,7 @@
         }, 45);
 
         const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-            manifestUrl: 'https://github.io',
+            manifestUrl: window.location.origin + '/Vibemarkets/tonconnect-manifest.json',
             buttonRootId: 'ton-connect'
         });
 
