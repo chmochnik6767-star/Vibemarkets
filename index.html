@@ -9,128 +9,201 @@
     <style>
         * { box-sizing: border-box; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #0d0f12;
-            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #0b0c0e;
+            color: #f3f4f6;
             margin: 0; padding: 16px;
+            overflow-x: hidden;
         }
-
-        /* --- ЭКРАН ЗАГРУЗКИ С ТВОЕЙ КАРТИНКОЙ --- */
         #cowboy-loader {
             position: fixed; inset: 0;
-            background:
-                linear-gradient(to bottom, rgba(13,15,18,0.25) 0%, rgba(13,15,18,0.85) 75%, #0d0f12 100%),
-                url('bg.jpg') center top / cover no-repeat;
-            display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
-            padding: 32px 24px 48px; z-index: 9999;
-            transition: opacity 0.5s ease, visibility 0.5s ease;
+            background-color: #0b0c0e;
+            display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+            padding: 60px 24px 48px;
+            z-index: 9999;
+            overflow: hidden;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
         }
         #cowboy-loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-
-        /* Дорожка и перекати-поле */
-        .track-wrapper {
+        .loader-bg {
+            position: absolute; inset: -10px;
+            background: url('bg.jpg') center center / cover no-repeat;
+            opacity: 0.35;
+            filter: contrast(1.1) sepia(0.25);
+            z-index: 1;
+        }
+        .loader-vignette {
+            position: absolute; inset: 0;
+            background: radial-gradient(circle at center, rgba(11,12,14,0.2) 0%, rgba(11,12,14,0.85) 70%, #0b0c0e 100%);
+            z-index: 2;
+        }
+        #sandstorm-canvas {
+            position: absolute; inset: 0;
+            width: 100%; height: 100%;
+            z-index: 3;
+            pointer-events: none;
+        }
+        .loader-brand {
+            position: relative; z-index: 4;
+            text-align: center;
+            margin-top: auto;
+            margin-bottom: auto;
+        }
+        .loader-title {
+            font-size: 36px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #fbbf24;
+            text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95), 0 0 18px rgba(245, 158, 11, 0.45);
+            margin: 0;
+        }
+        .loader-subtitle {
+            font-size: 12px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: #d1d5db;
+            margin-top: 6px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+        }
+        .track-section {
+            position: relative; z-index: 4;
             width: 100%; max-width: 340px;
+        }
+        .track-wrapper {
+            width: 100%;
             position: relative;
-            padding-top: 38px; /* место сверху для перекати-поле */
-            margin-bottom: 12px;
+            padding-top: 42px;
+            margin-bottom: 10px;
         }
         .tumbleweed {
             position: absolute;
             top: 4px;
             left: 0%;
-            width: 30px; height: 30px;
+            width: 38px; height: 38px;
             transform: translateX(-50%);
             will-change: left;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.8));
         }
         .tumbleweed svg {
             width: 100%; height: 100%;
-            animation: spinWeed 0.7s linear infinite;
+            animation: tumbleRoll 0.55s linear infinite;
         }
-        @keyframes spinWeed {
+        @keyframes tumbleRoll {
             0% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-6px) rotate(180deg); }
+            50% { transform: translateY(-7px) rotate(180deg); }
             100% { transform: translateY(0px) rotate(360deg); }
         }
-
-        /* Сама полоска прогресса */
         .progress-bar {
-            width: 100%; height: 10px;
-            background: rgba(20, 24, 30, 0.9);
+            width: 100%; height: 6px;
+            background: rgba(255, 255, 255, 0.1);
             border-radius: 999px;
             overflow: hidden;
-            border: 1px solid #78350f;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
         }
         .progress-fill {
             height: 100%; width: 0%;
-            background: linear-gradient(90deg, #b45309, #f59e0b, #fde047);
+            background: linear-gradient(90deg, #92400e, #f59e0b, #fde047);
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.8);
             border-radius: 999px;
             transition: width 0.08s linear;
         }
         .loader-text {
-            font-size: 13px; color: #e5e7eb;
+            text-align: center;
+            font-size: 12px;
+            color: #9ca3af;
+            letter-spacing: 0.5px;
             text-shadow: 0 1px 4px #000;
-            letter-spacing: 0.3px;
         }
-
-        /* --- ВИТРИНА МАРКЕТА --- */
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .header h3 { color: #fbbf24; margin: 0; }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-bottom: 16px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #1f242d;
+        }
+        .header h3 {
+            color: #fbbf24;
+            margin: 0;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
         .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .card {
-            background: #1c2026; border: 1px solid #2d333d;
-            border-radius: 12px; padding: 10px; text-align: center;
+            background: #14171d;
+            border: 1px solid #262b36;
+            border-radius: 12px;
+            padding: 10px;
+            display: flex; flex-direction: column;
         }
         .nft-art {
             width: 100%; aspect-ratio: 1/1; border-radius: 8px;
-            background: linear-gradient(135deg, #2b2116, #14171d);
-            border: 1px solid #4b3818;
+            background: linear-gradient(145deg, #1f1a14, #101216);
+            border: 1px solid #3b2d18;
             display: flex; align-items: center; justify-content: center;
-            font-size: 48px; margin-bottom: 8px;
+            color: #785a28; font-size: 12px; font-weight: 600; letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
         }
+        .card h4 { margin: 0 0 4px; font-size: 15px; color: #f9fafb; }
+        .price { margin: 0 0 10px; font-size: 13px; color: #9ca3af; }
         .btn {
-            width: 100%; padding: 8px; margin-top: 8px; border: none; border-radius: 8px;
-            background: #0088cc; color: white; font-weight: bold; cursor: pointer;
+            width: 100%; padding: 9px; margin-top: 6px; border: none; border-radius: 8px;
+            background: #0088cc; color: #ffffff; font-size: 13px; font-weight: 600; cursor: pointer;
         }
-        .btn-stars { background: #f59e0b; color: #000; }
+        .btn-stars { background: #d97706; color: #ffffff; }
     </style>
 </head>
 <body>
-
     <div id="cowboy-loader">
-        <div class="track-wrapper">
-            <div class="tumbleweed" id="tumbleweed">
-                <svg viewBox="0 0 64 64" fill="none" stroke="#d97706" stroke-width="3">
-                    <circle cx="32" cy="32" r="26" stroke-dasharray="10 6"/>
-                    <path d="M12 24 C25 10, 45 14, 52 30 C56 44, 38 56, 22 48 C10 42, 14 20, 32 18" />
-                    <path d="M18 44 C14 30, 30 12, 46 22 C54 32, 42 52, 26 46" stroke="#fbbf24"/>
-                    <path d="M22 14 L42 50 M46 16 L18 48 M10 32 L54 32" stroke-width="2"/>
-                </svg>
-            </div>
-            <div class="progress-bar">
-                <div class="progress-fill" id="progress-fill"></div>
-            </div>
+        <div class="loader-bg"></div>
+        <div class="loader-vignette"></div>
+        <canvas id="sandstorm-canvas"></canvas>
+
+        <div class="loader-brand">
+            <h1 class="loader-title">VibeMarket</h1>
+            <div class="loader-subtitle">NFT Frontier</div>
         </div>
-        <div class="loader-text" id="loader-text">Седлаем лошадей... 0%</div>
+
+        <div class="track-section">
+            <div class="track-wrapper">
+                <div class="tumbleweed" id="tumbleweed">
+                    <svg viewBox="0 0 100 100" fill="none" stroke="#d97706" stroke-linecap="round">
+                        <path d="M55 15 C80 15, 90 35, 85 60 C80 82, 55 90, 35 80 C18 70, 22 35, 45 22" stroke-width="2.5"/>
+                        <path d="M40 20 C68 12, 92 30, 82 58 C72 85, 38 88, 28 65 C18 42, 42 18, 65 28" stroke-width="2" stroke="#f59e0b"/>
+                        <path d="M62 18 C85 25, 88 55, 72 75 C55 92, 25 80, 25 52 C25 28, 52 20, 75 38" stroke-width="2"/>
+                        <path d="M35 35 C50 15, 82 22, 86 48 C90 72, 62 88, 40 74 C22 62, 32 30, 58 32" stroke-width="1.8" stroke="#fbbf24"/>
+                        <path d="M48 25 C72 22, 84 45, 74 68 C62 86, 34 78, 32 55 C30 34, 54 26, 70 46" stroke-width="1.5"/>
+                        <path d="M32 30 L8 26 M28 42 L4 40 M26 54 L6 55 M30 66 L10 70 M38 22 L15 16 M36 76 L16 82" stroke-width="2" stroke="#b45309"/>
+                        <path d="M42 36 L12 33 M38 48 L10 48 M40 60 L14 63" stroke-width="1.5" stroke="#f59e0b"/>
+                    </svg>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+            <div class="loader-text" id="loader-text">Загрузка... 0%</div>
+        </div>
     </div>
 
     <div class="header">
-        <h3>🤠 VibeMarket</h3>
+        <h3>VibeMarket</h3>
         <div id="ton-connect"></div>
     </div>
 
     <div class="grid">
         <div class="card">
-            <div class="nft-art">🤠</div>
+            <div class="nft-art">NFT #01</div>
             <h4>Ghost Sheriff #01</h4>
-            <p>Цена: 2 TON / 150 ⭐</p>
+            <p class="price">2 TON / 150 Stars</p>
             <button class="btn" onclick="buyWithTon('Ghost Sheriff #01', 2)">Купить за TON</button>
             <button class="btn btn-stars" onclick="buyWithStars('Ghost Sheriff #01', 150)">Купить за Stars</button>
         </div>
         <div class="card">
-            <div class="nft-art">🔫</div>
+            <div class="nft-art">NFT #02</div>
             <h4>Cursed Colt #02</h4>
-            <p>Цена: 5 TON / 350 ⭐</p>
+            <p class="price">5 TON / 350 Stars</p>
             <button class="btn" onclick="buyWithTon('Cursed Colt #02', 5)">Купить за TON</button>
             <button class="btn btn-stars" onclick="buyWithStars('Cursed Colt #02', 350)">Купить за Stars</button>
         </div>
@@ -140,7 +213,56 @@
         const tg = window.Telegram ? window.Telegram.WebApp : null;
         if (tg) tg.expand();
 
-        // Плавная синхронная анимация ползунка и перекати-поле
+        const canvas = document.getElementById('sandstorm-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const particles = Array.from({ length: 75 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            speedX: 4 + Math.random() * 8,
+            speedY: (Math.random() - 0.5) * 1.5,
+            size: 1 + Math.random() * 2,
+            isWindStreak: Math.random() > 0.75,
+            alpha: 0.15 + Math.random() * 0.45
+        }));
+
+        let animActive = true;
+        function animateStorm() {
+            if (!animActive) return;
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => {
+                p.x += p.speedX;
+                p.y += p.speedY + Math.sin(p.x * 0.02) * 0.5;
+                if (p.x > width) { p.x = -20; p.y = Math.random() * height; }
+                if (p.y > height) p.y = 0;
+                if (p.y < 0) p.y = height;
+
+                if (p.isWindStreak) {
+                    ctx.strokeStyle = `rgba(245, 158, 11, ${p.alpha * 0.4})`;
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p.x - 28, p.y - 2);
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = `rgba(251, 191, 36, ${p.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+            requestAnimationFrame(animateStorm);
+        }
+        animateStorm();
+
         let progress = 0;
         const fill = document.getElementById('progress-fill');
         const weed = document.getElementById('tumbleweed');
@@ -150,18 +272,19 @@
         const interval = setInterval(() => {
             progress += 2;
             if (progress > 100) progress = 100;
-
             fill.style.width = progress + '%';
-            // Ограничиваем края, чтобы шар не вылезал за пределы полоски
-            const clampedLeft = Math.min(Math.max(progress, 4), 96);
+            const clampedLeft = Math.min(Math.max(progress, 5), 95);
             weed.style.left = clampedLeft + '%';
-            loaderText.textContent = `Седлаем лошадей... ${progress}%`;
+            loaderText.textContent = `Загрузка... ${progress}%`;
 
             if (progress >= 100) {
                 clearInterval(interval);
-                setTimeout(() => loader.classList.add('hidden'), 300);
+                setTimeout(() => {
+                    loader.classList.add('hidden');
+                    setTimeout(() => { animActive = false; }, 600);
+                }, 350);
             }
-        }, 50);
+        }, 55);
 
         const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
             manifestUrl: window.location.origin + '/Vibemarkets/tonconnect-manifest.json',
@@ -170,14 +293,15 @@
 
         function buyWithTon(name, amount) {
             if (!tonConnectUI.connected) {
-                alert("Сначала подключите кошелёк (кнопка сверху)!");
+                if (tg) tg.showAlert("Сначала подключите кошелёк.");
+                else alert("Сначала подключите кошелёк.");
                 return;
             }
-            alert(`Готовим транзакцию в TON на ${amount} TON за ${name}`);
+            if (tg) tg.showAlert(`Подготовка транзакции: ${amount} TON за ${name}`);
         }
 
         function buyWithStars(name, stars) {
-            alert(`Готовим счёт на ${stars} Stars за ${name}`);
+            if (tg) tg.showAlert(`Подготовка счёта: ${stars} Stars за ${name}`);
         }
     </script>
 </body>
