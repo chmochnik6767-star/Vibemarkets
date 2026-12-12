@@ -1,11 +1,12 @@
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VibeMarket</title>
-    <script src="https://telegram.org"></script>
-    <script src="https://unpkg.com"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,7 +14,9 @@
         <div class="loader-bg"></div>
         <div class="loader-vignette"></div>
         <canvas id="sandstorm-canvas"></canvas>
-        <div class="loader-brand"><h1 class="loader-title">VibeMarket</h1></div>
+        <div class="loader-brand">
+            <h1 class="loader-title">VibeMarket</h1>
+        </div>
         <div class="track-section">
             <div class="track-wrapper">
                 <div class="tumbleweed" id="tumbleweed">
@@ -23,20 +26,29 @@
                         <path d="M32 30 L8 26 M28 42 L4 40 M26 54 L6 55 M30 66 L10 70" stroke-width="2" stroke="#b45309"/>
                     </svg>
                 </div>
-                <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
             </div>
             <div class="loader-text" id="loader-text">Загрузка... 0%</div>
         </div>
     </div>
 
     <div class="top-tabs">
-        <span class="active">Все</span><span>Коллекции</span><span>Звезды</span>
+        <span class="active">Все</span>
+        <span>Коллекции</span>
+        <span>Звезды</span>
         <div id="ton-connect"></div>
     </div>
+
     <div class="search-row">
-        <div class="search-box"><span>Q</span><input type="text" id="search-input" placeholder="Поиск по модели или #..." oninput="renderGrid()"></div>
+        <div class="search-box">
+            <span>Q</span>
+            <input type="text" id="search-input" placeholder="Поиск по модели или #..." oninput="renderGrid()">
+        </div>
         <div class="icon-circle" onclick="openAddModal()">+</div>
     </div>
+
     <div class="filters-row">
         <div class="chip active" onclick="filterBy('all', this)">Все <span class="chip-badge" id="count-all">4</span></div>
         <div class="chip" onclick="filterBy('Hoarse Horse', this)">Hoarse Horse</div>
