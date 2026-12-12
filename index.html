@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeMarket</title>
+    <script src="https://telegram.org"></script>
+    <script src="https://unpkg.com"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #121418;
+            color: #ffffff;
+            margin: 0; padding: 16px;
+        }
+        #cowboy-loader {
+            position: fixed; inset: 0;
+            background: radial-gradient(circle at center, #1f242d 0%, #0d0f12 100%);
+            display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+            padding: 40px 24px; z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        #cowboy-loader.hidden { opacity: 0; visibility: hidden; }
+        .loader-title {
+            font-size: 28px; font-weight: 800; color: #f59e0b;
+            text-shadow: 0 0 15px rgba(245, 158, 11, 0.5);
+            margin-bottom: auto; margin-top: 35vh; letter-spacing: 1px;
+        }
+        .track-wrapper { width: 100%; max-width: 340px; position: relative; margin-bottom: 12px; }
+        .tumbleweed {
+            position: absolute; bottom: 12px; left: 0%; width: 34px; height: 34px; margin-left: -17px;
+            animation: rollAndBounce 0.6s infinite ease-in-out;
+        }
+        @keyframes rollAndBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(180deg); }
+        }
+        .progress-bar {
+            width: 100%; height: 8px; background: #2a2f3a; border-radius: 6px;
+            overflow: hidden; border: 1px solid #4b3818;
+        }
+        .progress-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #b45309, #fbbf24);
+            box-shadow: 0 0 10px #f59e0b;
+        }
+        .loader-text { font-size: 13px; color: #9ca3af; margin-bottom: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .header h3 { color: #fbbf24; margin: 0; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .card {
+            background: #1c2026; border: 1px solid #2d333d;
+            border-radius: 12px; padding: 10px; text-align: center;
+        }
+        .card img { width: 100%; border-radius: 8px; aspect-ratio: 1/1; object-fit: cover; }
+        .btn {
+            width: 100%; padding: 8px; margin-top: 8px; border: none; border-radius: 8px;
+            background: #0088cc; color: white; font-weight: bold; cursor: pointer;
+        }
+        .btn-stars { background: #f59e0b; color: #000; }
+    </style>
+</head>
+<body>
+    <div id="cowboy-loader">
+        <div class="loader-title">VibeMarket</div>
+        <div class="track-wrapper">
+            <svg class="tumbleweed" id="tumbleweed" viewBox="0 0 64 64" fill="none" stroke="#d97706" stroke-width="2.5">
+                <circle cx="32" cy="32" r="26" stroke-dasharray="10 6"/>
+                <path d="M12 24 C25 10, 45 14, 52 30 C56 44, 38 56, 22 48 C10 42, 14 20, 32 18" />
+                <path d="M18 44 C14 30, 30 12, 46 22 C54 32, 42 52, 26 46" stroke="#fbbf24"/>
+                <path d="M22 14 L42 50 M46 16 L18 48 M10 32 L54 32" stroke-width="1.5"/>
+            </svg>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+        <div class="loader-text">Седлаем лошадей и грузим NFT...</div>
+    </div>
+
+    <div class="header">
+        <h3>🤠 VibeMarket</h3>
+        <div id="ton-connect"></div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <img src="https://placehold.co" alt="NFT 1">
+            <h4>Ghost Sheriff #01</h4>
+            <p>Цена: 2 TON / 150 ⭐</p>
+            <button class="btn" onclick="buyWithTon('Ghost Sheriff #01', 2)">Купить за TON</button>
+            <button class="btn btn-stars" onclick="buyWithStars('Ghost Sheriff #01', 150)">Купить за Stars</button>
+        </div>
+        <div class="card">
+            <img src="https://placehold.co" alt="NFT 2">
+            <h4>Cursed Colt #02</h4>
+            <p>Цена: 5 TON / 350 ⭐</p>
+            <button class="btn" onclick="buyWithTon('Cursed Colt #02', 5)">Купить за TON</button>
+            <button class="btn btn-stars" onclick="buyWithStars('Cursed Colt #02', 350)">Купить за Stars</button>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        let progress = 0;
+        const fill = document.getElementById('progress-fill');
+        const weed = document.getElementById('tumbleweed');
+        const loader = document.getElementById('cowboy-loader');
+
+        const interval = setInterval(() => {
+            progress += 2;
+            fill.style.width = progress + '%';
+            weed.style.left = progress + '%';
+            if (progress >= 100) {
+                clearInterval(interval);
+                setTimeout(() => loader.classList.add('hidden'), 250);
+            }
+        }, 45);
+
+        const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+            manifestUrl: 'https://github.io',
+            buttonRootId: 'ton-connect'
+        });
+
+        function buyWithTon(name, amount) {
+            if (!tonConnectUI.connected) {
+                tg.showAlert("Сначала подключите кошелёк (кнопка сверху)!");
+                return;
+            }
+            tg.showAlert(`Готовим транзакцию в TON на ${amount} TON за ${name}`);
+        }
+
+        function buyWithStars(name, stars) {
+            tg.showAlert(`Готовим счёт на ${stars} Stars за ${name}`);
+        }
+    </script>
+</body>
+</html>
